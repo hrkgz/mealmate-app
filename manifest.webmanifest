@@ -1,0 +1,14 @@
+{
+  "name": "MealMate – Essensplaner",
+  "short_name": "MealMate",
+  "description": "Dein persönlicher Wochen-Essensplaner mit Rezepten und Einkaufsliste.",
+  "lang": "de-DE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f2",
+  "theme_color": "#244b3d",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

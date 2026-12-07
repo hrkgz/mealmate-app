@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#244b3d">
+<meta name="description" content="Dein persönlicher Wochen-Essensplaner mit Rezepten und Einkaufsliste.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>MealMate – Essensplaner</title>
+<style>
+:root{--green:#244b3d;--green2:#39866a;--cream:#f6f7f2;--ink:#20342b;--muted:#6c7b72;--line:#e1e8e2;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 20px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;font-size:25px;letter-spacing:-.5px}.tag{font-size:10px;letter-spacing:1.5px;color:#d4e5db}
+header h1{font-size:23px;margin:22px 0 4px}header p{margin:0;color:#d4e5db;font-size:14px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#e8eee9;padding:5px;border-radius:14px;margin:0 0 18px}
+.tabs button{border:0;background:transparent;padding:11px 5px;border-radius:10px;font-weight:650;color:#52665a}
+.tabs button.active{background:white;color:var(--green);box-shadow:0 1px 5px #0001}
+h2{font-size:20px;margin:16px 0 4px}h3{font-size:16px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:0 0 13px}
+.day,.panel,.recipe{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #183a2610}
+.dayhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.meal{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:9px 0;border-top:1px solid #edf1ed}
+.meal:first-of-type{border-top:0}.emoji{font-size:19px}.kind{font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:700}
+.mealname{font-weight:600}.meal button{float:right;border:0;background:none;color:var(--green2);font-size:12px}
+button.primary{border:0;background:var(--green);color:white;border-radius:12px;padding:13px 15px;font-weight:700;width:100%;font-size:15px;margin:9px 0;cursor:pointer}
+button.secondary{border:1px solid var(--line);background:white;color:var(--green);border-radius:10px;padding:10px 12px;font-weight:650}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.recipe img{width:100%;height:145px;object-fit:cover;border-radius:11px;background:#e9eee9}
+.recipe p{font-size:14px}.recipe ul,.recipe ol{padding-left:20px;font-size:14px}
+.recipe .meta{font-size:12px;color:var(--muted);margin:5px 0}
+.group{margin:17px 0}.group h3{margin-bottom:7px}
+.check{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;border-bottom:1px solid #f0f2ef;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--green2);margin:1px 0 0}
+.check.done span{text-decoration:line-through;color:#89958d}
+.progress{height:8px;background:#e8eee9;border-radius:10px;overflow:hidden;margin:10px 0 16px}.progress div{height:100%;background:var(--green2);width:0}
+.badge{font-size:11px;background:#e5f1e9;color:#285d45;padding:5px 9px;border-radius:20px}
+footer{text-align:center;color:#87938b;font-size:11px;padding:22px}
+.hidden{display:none!important}.fav{color:#bd5c66!important}
+@media(min-width:650px){.days{display:grid;grid-template-columns:1fr 1fr;gap:4px}.day{margin:7px 0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">MealMate 🍽️</div><div class="tag">DEIN PERSÖNLICHER ESSENSPLANER</div></div><div style="font-size:30px">🥑</div></div>
+ <h1>Was essen wir diese Woche?</h1><p>Dein Essensplan für eine Person · Frühstück, Mittag- und Abendessen</p>
+</header>
+<main>
+ <nav class="tabs" aria-label="Hauptnavigation">
+  <button class="active" data-tab="plan">Wochenplan</button><button data-tab="rezepte">Rezepte</button><button data-tab="einkauf">Einkauf</button>
+ </nav>
+ <section id="plan">
+  <div class="row"><h2>Deine Woche</h2><span class="badge" id="weekLabel">Wochenplan</span></div>
+  <p class="sub">Tippe auf ein Gericht, um zum passenden Rezept zu springen.</p>
+  <div id="days" class="days"></div>
+  <button class="primary" id="newPlan">↻ Neuen Wochenplan erstellen</button>
+ </section>
+ <section id="rezepte" class="hidden">
+  <h2>Deine Rezepte</h2><p class="sub">Zutaten und einfache Zubereitung für eine Portion.</p>
+  <div id="recipes"></div>
+ </section>
+ <section id="einkauf" class="hidden">
+  <div class="row"><h2>Einkaufsliste</h2><span class="badge" id="count">0 erledigt</span></div>
+  <p class="sub">Hake ab, was du schon eingekauft hast.</p>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="shopping"></div>
+  <button class="secondary" id="resetList">Liste zurücksetzen</button>
+ </section>
+ <footer>MealMate · Dein Wochenplaner</footer>
+</main>
+<script>
+const weeks = [
+[
+["Montag","Chia-Pudding mit Beeren","Rotes Linsen-Curry mit Couscous","Zucchini-Boote mit Quinoa und Feta"],
+["Dienstag","Birnen-Quark mit Walnüssen","Ofenlachs mit Bulgur und Brokkoli","Miso-Suppe mit Tofu und Soba-Nudeln"],
+["Mittwoch","Spinat-Feta-Muffins","Mexikanischer Bohnen-Chili mit Mais","Gnocchi mit Pilzen und Salbei"],
+["Donnerstag","Mango-Smoothie-Bowl","Falafel mit Ofengemüse und Tahini","Ratatouille mit Polenta"],
+["Freitag","Shakshuka mit Kräutern","Fisch-Tacos mit Limetten-Krautsalat","Blumenkohl-Bratlinge mit Kräuterdip"],
+["Samstag","Gebackene Haferflocken mit Heidelbeeren","Süßkartoffel-Dal mit Spinat","Thunfisch-Bohnensalat mit Zitrone"],
+["Sonntag","Ricotta-Obst-Schale mit Pistazien","Gefüllte Paprika mit Hackfleisch und Kräutern","Kürbissuppe mit gerösteten Kernen"]
+],
+[
+["Montag","Apfel-Zimt-Porridge","Mediterraner Kichererbsen-Salat","Süßkartoffel aus dem Ofen mit Kräuterquark"],
+["Dienstag","Overnight Oats mit Pfirsich","Zitronen-Orzo mit Erbsen","Gemüse-Frittata"],
+["Mittwoch","Bananen-Hafer-Waffeln","Teriyaki-Tofu mit Gemüse und Reis","Karotten-Ingwer-Suppe"],
+["Donnerstag","Joghurt mit Granola und Kiwi","Kartoffel-Lauch-Gratin","Griechischer Bauernsalat mit Pita"],
+["Freitag","Avocado-Ei-Bowl","Putenbällchen mit Tomatensauce und Polenta","Edamame-Nudel-Salat"],
+["Samstag","Quark mit Pflaumen und Mandeln","Gemüse-Quesadilla","Pilz-Risotto"],
+["Sonntag","French Toast mit Beeren","Kabeljau mit Kräuterkruste und Kartoffeln","Brokkoli-Cheddar-Suppe"]
+]
+];
+const recipeData = [
+["Chia-Pudding mit Beeren","25 g Chiasamen, 150 ml Milch, 100 g Beeren","Chiasamen mit Milch verrühren und mindestens 2 Stunden kalt stellen. Mit Beeren servieren.","⏱ 5 Min. + Kühlzeit"],
+["Rotes Linsen-Curry mit Couscous","80 g rote Linsen, 50 g Couscous, 150 ml Kokosmilch, 1 Karotte, Currypulver","Karotte würfeln. Linsen mit Karotte und Kokosmilch etwa 15 Minuten köcheln. Couscous nach Packungsangabe quellen lassen und dazu servieren.","⏱ 25 Min."],
+["Zucchini-Boote mit Quinoa und Feta","1 Zucchini, 60 g Quinoa, 50 g Feta, 1 Tomate","Zucchini längs halbieren und etwas aushöhlen. Quinoa kochen, mit Tomate und Feta mischen, einfüllen und bei 190 °C etwa 20 Minuten backen.","⏱ 35 Min."],
+["Birnen-Quark mit Walnüssen","200 g Quark, 1 Birne, 15 g Walnüsse, etwas Honig","Birne würfeln. Quark cremig rühren und mit Birne, Walnüssen und etwas Honig anrichten.","⏱ 5 Min."],
+["Ofenlachs mit Bulgur und Brokkoli","150 g Lachs, 60 g Bulgur, 150 g Brokkoli, Zitrone","Lachs würzen und bei 180 °C etwa 15–20 Minuten garen. Bulgur kochen und Brokkoli dünsten. Mit Zitrone servieren.","⏱ 25 Min."],
+["Miso-Suppe mit Tofu und Soba-Nudeln","100 g Tofu, 60 g Soba-Nudeln, 1 EL Misopaste, Karotte, Frühlingszwiebel","Nudeln kochen. Gemüse in Brühe garen, Misopaste einrühren und Tofu zugeben. Nudeln in die Suppe geben.","⏱ 20 Min."],
+["Spinat-Feta-Muffins","2 Eier, 40 g Feta, 1 Handvoll Spinat","Eier verquirlen, Spinat und Feta untermischen. In Muffinförmchen füllen und bei 180 °C etwa 15–20 Minuten backen.","⏱ 25 Min."],
+["Mexikanischer Bohnen-Chili mit Mais","150 g Kidneybohnen, 100 g Mais, 200 g gehackte Tomaten, Zwiebel, Paprikapulver","Zwiebel würfeln und anschwitzen. Bohnen, Mais und Tomaten zugeben und etwa 20 Minuten köcheln lassen.","⏱ 25 Min."],
+["Gnocchi mit Pilzen und Salbei","200 g Gnocchi, 150 g Champignons, Salbei, etwas Butter","Gnocchi nach Packungsangabe zubereiten. Pilze anbraten, Salbei und Butter zugeben und mit den Gnocchi vermengen.","⏱ 20 Min."],
+["Mango-Smoothie-Bowl","150 g Mango, 1 kleine Banane, 100 g Joghurt, 20 g Haferflocken","Mango, Banane und Joghurt pürieren. In eine Schale geben und mit Haferflocken toppen.","⏱ 10 Min."],
+["Falafel mit Ofengemüse und Tahini","4 kleine Falafel, 1 Karotte, 1 Zucchini, 1 EL Tahini","Gemüse würfeln, würzen und bei 200 °C etwa 25 Minuten backen. Falafel erwärmen und mit Tahini servieren.","⏱ 30 Min."],
+["Ratatouille mit Polenta","½ Aubergine, 1 Tomate, ½ Zucchini, 50 g Polenta","Gemüse würfeln und mit Kräutern in etwas Öl schmoren. Polenta nach Packungsanleitung kochen und dazu servieren.","⏱ 30 Min."],
+["Shakshuka mit Kräutern","2 Eier, 200 g Tomaten, ½ Paprika, ½ Zwiebel","Zwiebel und Paprika anbraten, Tomaten zugeben und würzen. Eier hineingeben und zugedeckt stocken lassen.","⏱ 20 Min."],
+["Fisch-Tacos mit Limetten-Krautsalat","120 g weißer Fisch, 2 kleine Maistortillas, 100 g Weißkohl, Limette, Joghurt","Fisch durchgaren. Kohl fein schneiden und mit Limettensaft mischen. Tortillas füllen und mit Joghurt servieren.","⏱ 20 Min."],
+["Blumenkohl-Bratlinge mit Kräuterdip","200 g Blumenkohl, 1 Ei, 30 g Mehl, 100 g Joghurt","Blumenkohl weich garen und zerdrücken. Mit Ei und Mehl mischen, Bratlinge formen und in der Pfanne goldbraun braten. Joghurt mit Kräutern verrühren.","⏱ 30 Min."],
+["Gebackene Haferflocken mit Heidelbeeren","50 g Haferflocken, 1 Ei, 100 ml Milch, 50 g Heidelbeeren","Alles vermengen, in eine kleine ofenfeste Form geben und bei 180 °C etwa 20 Minuten backen.","⏱ 25 Min."],
+["Süßkartoffel-Dal mit Spinat","150 g Süßkartoffel, 60 g rote Linsen, 50 g Spinat, 150 ml Kokosmilch","Süßkartoffel würfeln und mit Linsen und Kokosmilch weich köcheln. Spinat zum Schluss unterheben.","⏱ 25 Min."],
+["Thunfisch-Bohnensalat mit Zitrone","1 kleine Dose Thunfisch, 120 g weiße Bohnen, Tomate, rote Zwiebel, Zitrone","Thunfisch und Bohnen abgießen. Tomate und Zwiebel schneiden, alles vermengen und mit Zitrone abschmecken.","⏱ 10 Min."],
+["Ricotta-Obst-Schale mit Pistazien","150 g Ricotta, 1 Kiwi, 1 Mandarine, 15 g Pistazien","Obst schneiden, mit Ricotta anrichten und gehackte Pistazien darübergeben.","⏱ 5 Min."],
+["Gefüllte Paprika mit Hackfleisch und Kräutern","1 große Paprika, 120 g Hackfleisch, 40 g Couscous, Tomatenmark","Couscous quellen lassen. Hackfleisch anbraten, mit Couscous und Tomatenmark mischen. Paprika füllen und bei 190 °C etwa 25–30 Minuten backen.","⏱ 40 Min."],
+["Kürbissuppe mit gerösteten Kernen","250 g Hokkaido, ½ Zwiebel, 300 ml Gemüsebrühe, 1 EL Kürbiskerne","Kürbis und Zwiebel würfeln, in Brühe weich kochen und pürieren. Kürbiskerne kurz rösten und darüberstreuen.","⏱ 30 Min."]
+];
+const shoppingGroups = {
+"Obst":["1 Birne","1 Banane","1 Kiwi","1 Mandarine","1 Zitrone","1 Limette","150 g Mango","100 g Beeren","50 g Heidelbeeren"],
+"Gemüse":["2 Zucchini","1 Aubergine","1 Hokkaido-Kürbis (ca. 250 g)","1 Brokkoli","1 kleiner Blumenkohl","3–4 Paprika","2 Karotten","1 Süßkartoffel","1 kleine Packung Spinat","1 kleiner Weißkohl","4–5 Tomaten","1 Packung Champignons","2 Zwiebeln","1 Frühlingszwiebel"],
+"Kühlregal":["1 Packung Quark","1 Becher Joghurt","150 g Ricotta","1 Packung Feta","1 Packung Tofu","1 Packung Butter","1 Packung Milch","6 Eier","150 g Lachs","120 g weißer Fisch","1 kleine Dose Thunfisch","120 g Hackfleisch"],
+"Trockenwaren & Konserven":["Chiasamen","Haferflocken","Rote Linsen (ca. 140 g)","Quinoa (60 g)","Couscous (90 g)","Bulgur (60 g)","Polenta (50 g)","Soba-Nudeln (60 g)","Gnocchi (200 g)","Maistortillas (2 Stück)","Kidneybohnen (1 Dose)","Weiße Bohnen (1 kleine Dose)","Mais (1 kleine Dose)","Gehackte Tomaten (1 Dose)","Kokosmilch (1 Dose)","Misopaste","Falafel (4 Stück)","Tahini","Pistazien","Walnüsse","Kürbiskerne"],
+"Vorrat & Gewürze":["Salbei","Kräuter nach Wahl","Currypulver","Paprikapulver","Kreuzkümmel","Gemüsebrühe","Tomatenmark","Honig","Öl","Salz und Pfeffer"]
+};
+let weekIndex=0;
+let checked=JSON.parse(localStorage.getItem("mm-checked")||"[]");
+let favorites=JSON.parse(localStorage.getItem("mm-favs")||"[]");
+function allMeals(){return weeks[weekIndex].flatMap(d=>d.slice(1))}
+function renderPlan(){
+ document.getElementById("weekLabel").textContent="Plan "+(weekIndex+1);
+ document.getElementById("days").innerHTML=weeks[weekIndex].map((d,i)=>`<article class="day"><div class="dayhead"><h3>${d[0]}</h3><span class="badge">Tag ${i+1}</span></div>${["Frühstück","Mittagessen","Abendessen"].map((k,j)=>`<div class="meal"><div class="emoji">${["🌅","☀️","🌙"][j]}</div><div><div class="kind">${k}</div><div class="mealname">${d[j+1]}</div><button data-recipe="${d[j+1]}">Rezept ansehen →</button></div></div>`).join("")}</article>`).join("");
+ document.querySelectorAll("[data-recipe]").forEach(b=>b.onclick=()=>showRecipe(b.dataset.recipe));
+}
+function showRecipe(name){document.querySelector('[data-tab="rezepte"]').click();let el=[...document.querySelectorAll(".recipe")].find(x=>x.dataset.name===name);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.style.outline="2px solid #39866a";setTimeout(()=>el.style.outline="",1500)}}
+function renderRecipes(){
+ document.getElementById("recipes").innerHTML=recipeData.map((r,i)=>`<article class="recipe" data-name="${r[0]}"><h3>${r[0]}</h3><div class="meta">${r[3]} · 1 Portion</div><p><b>Zutaten:</b> ${r[1]}</p><p><b>Zubereitung:</b> ${r[2]}</p><button class="secondary ${favorites.includes(r[0])?"fav":""}" data-fav="${i}">${favorites.includes(r[0])?"♥ Favorit":"♡ Als Favorit speichern"}</button></article>`).join("");
+ document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{let n=recipeData[+b.dataset.fav][0];favorites=favorites.includes(n)?favorites.filter(x=>x!==n):[...favorites,n];localStorage.setItem("mm-favs",JSON.stringify(favorites));renderRecipes()});
+}
+function renderShopping(){
+ let total=Object.values(shoppingGroups).flat().length, n=checked.length;
+ document.getElementById("count").textContent=`${n}/${total} erledigt`;document.getElementById("bar").style.width=(n/total*100)+"%";
+ document.getElementById("shopping").innerHTML=Object.entries(shoppingGroups).map(([g,items])=>`<div class="group"><h3>${g}</h3>${items.map(x=>`<label class="check ${checked.includes(x)?"done":""}"><input type="checkbox" data-item="${x.replaceAll('"','&quot;')}" ${checked.includes(x)?"checked":""}><span>${x}</span></label>`).join("")}</div>`).join("");
+ document.querySelectorAll("[data-item]").forEach(c=>c.onchange=()=>{checked=c.checked?[...checked,c.dataset.item]:checked.filter(x=>x!==c.dataset.item);localStorage.setItem("mm-checked",JSON.stringify(checked));renderShopping()});
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["plan","rezepte","einkauf"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab))});
+document.getElementById("newPlan").onclick=()=>{weekIndex=(weekIndex+1)%weeks.length;renderPlan();document.getElementById("weekLabel").textContent="Neuer Plan "+(weekIndex+1);window.scrollTo({top:0,behavior:"smooth"})};
+document.getElementById("resetList").onclick=()=>{checked=[];localStorage.setItem("mm-checked","[]");renderShopping()};
+renderPlan();renderRecipes();renderShopping();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
